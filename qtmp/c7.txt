@@ -1,0 +1,12 @@
+          ( cd dist && /usr/bin/zip -qry "YMusic-$v-$APP_BUNDLE_ID-unsigned.ipa" Payload )
+          rm -rf dist/Payload
+          ls -l dist
+        env:
+          APP_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || format('com.{0}.ymusic', github.repository_owner) }}
+
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-unsigned-ipa
+          path: dist/*.ipa
+          if-no-files-found: error
