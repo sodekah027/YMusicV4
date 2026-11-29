@@ -1,0 +1,14 @@
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" ENABLE_USER_SCRIPT_SANDBOXING=NO \
+            SIGN_ID="$SIGN_ID" ALLOW_UNDEFINED="$ALLOW_UNDEFINED" \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/app" \
+            -derivedDataPath "$RUNNER_TEMP/dd"
+
+      - name: Package the .ipa
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/app/YMusic.app"
+          [ -d "$app" ] || app="$(/usr/bin/find "$RUNNER_TEMP/app" -maxdepth 1 -name '*.app' | head -n 1)"
+          [ -d "$app" ] || { echo "$RUNNER_TEMP/app holds no .app"; ls -R "$RUNNER_TEMP/app"; exit 1; }
+          mkdir -p dist/Payload
+          cp -R "$app" dist/Payload/
+          v=$(sed -n 's/^ymusic\.versionName=//p' ../gradle.properties)
