@@ -1,0 +1,14 @@
+          path: YMusicV4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ env.FFMPEG_BUILD_REPO }}
+          ref: ${{ env.FFMPEG_BUILD_REF }}
+          path: ffmpeg-build
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Pick Xcode
+        if: ${{ vars.IOS_XCODE && vars.IOS_XCODE != '' }}
+        run: |
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          sudo xcode-select -s "${{ vars.IOS_XCODE }}"
