@@ -1,0 +1,14 @@
+name: ios
+
+# Build-only iOS app, unsigned, for a sideload. The app, its Compose framework and its natives all
+# compile for the arm64 simulator (there is no iosX64, so no Intel host). Xcode 26 / iOS 26 SDK
+# links cleanly against Compose 1.11.1; Xcode < 26 needs the -PiosAllowUndefined escape hatch.
+# The .ipa is unsigned: sign locally, see iosApp/CI.md.
+# workflow_dispatch only (uploading an artifact needs no repository secret).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
