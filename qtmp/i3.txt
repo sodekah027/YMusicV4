@@ -1,0 +1,15 @@
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/app/YMusic.app"
+          [ -d "$app" ] || app="$(/usr/bin/find "$RUNNER_TEMP/app" -maxdepth 1 -name '*.app' | head -n 1)"
+          [ -d "$app" ] || { echo "$RUNNER_TEMP/app holds no .app"; ls -R "$RUNNER_TEMP/app"; exit 1; }
+          mkdir -p dist/Payload
+          cp -R "$app" dist/Payload/
+          v=$(sed -n 's/^ymusic\.versionName=//p' ../gradle.properties)
+          ( cd dist && /usr/bin/zip -qry "YMusic-$v-$APP_BUNDLE_ID-unsigned.ipa" Payload )
+          rm -rf dist/Payload
+          ls -l dist
+        env:
+          APP_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || format('com.{0}.ymusic', github.repository_owner) }}
+
+
