@@ -1,7 +1,7 @@
 # iOS build without a Mac
 
-CI can produce it: the `ios simulator app` job in `.github/workflows/release.yml` builds an
-**unsigned** `YMusic.app` for **arm64 iPhone/iPad** and uploads it as `ios-unsigned-ipa`.
+CI can produce it: the `ios` workflow (`.github/workflows/ios.yml`) builds an **unsigned**
+`YMusic.app` for **arm64 iPhone/iPad** and uploads it as `ios-unsigned-ipa`.
 
 It is not `.ipa`-installable until signed. Sign it on a Mac with Xcode by hand (the upstream
 [`README.md`](README.md) has the steps), or in CI with a certificate (needs your signing material).
@@ -23,14 +23,28 @@ an iPhone through a simulator shim only after signing. It cannot run on an Intel
   the runner's own.
 - `IOS_ALLOW_UNDEFINED` — `true` links the Compose framework with `-undefined dynamic_lookup`. For an
   SDK without `UIViewLayoutRegion`; a missing symbol then crashes at launch instead of failing the build.
-- `IOS_BUNDLE_ID` — bundle id to stamp. Unset: `com.<owner>.YMusic`.
+- `IOS_BUNDLE_ID` — bundle id to stamp. Unset: `com.<owner>.ymusic`.
 
-## Run it on your own repo
+## Run it
 
-1. Fork of this repo, Actions enabled.
-2. Each run downloads `ffmpeg-build` and builds its iOS static libav (~10 min), then builds the app.
-3. Download the `ios-unsigned-ipa` artifact, unzip.
+1. Branch `ios-unsigned-ci` in this fork, Actions enabled.
+2. Actions → **ios** → Run workflow.
+3. Each run builds the iOS ffmpeg static lib (~10 min) and both JS bundles, then the app.
+4. Download the `ios-unsigned-ipa` artifact, unzip.
+
+## Signing
+
+```
+codesign -f -s "$TEAM" --entitlements ent.plist Payload/YMusic.app/Frameworks/*
+codesign -f -s "$TEAM" --entitlements ent.plist Payload/YMusic.app
+```
+
+`ent.plist` carries `application-identifier`, `keychain-access-groups` and `audio` (background) from
+your team; a personal team's 7-day profile also needs `get-task-allow`. Then install with Sideloadly
+or `xcrun devicectl device install app --device <UDID>`.
+
+iOS 14–17 with TrollStore needs no signature at all: install the unsigned `.ipa` directly.
 
 ## Informational only
 
-It is a dev build: no sandbox entitlements, no `Entitlements.plist`. Signing adds them.
+A dev build: no sandbox entitlements ship in it, and there is no App Store packaging here.
