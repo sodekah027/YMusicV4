@@ -1,0 +1,15 @@
+      - name: Build the shared engine bundle
+        working-directory: YMusicV4
+        run: ./gradlew -Pproduction=true :engine-js:closureJs :engine-js:closurePlayerJs
+
+      # Stamp a concrete bundle id (the project ships com.ymusic.iosapp.app). A personal team
+      # cannot sign the upstream id, and the id must match the re-signed provisioning profile.
+      - name: Set the bundle id
+        working-directory: YMusicV4/iosApp
+        run: /usr/libexec/PlistBuddy -c "Set :PRODUCT_BUNDLE_IDENTIFIER $APP_BUNDLE_ID" iosApp.xcodeproj/project.pbxproj
+        env:
+          APP_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || format('com.{0}.ymusic', github.repository_owner) }}
+
+      # ALLOW_UNDEFINED also forces the link flag (Xcode 26 is where the SDK got UIViewLayoutRegion;
+      # the override exists for a future SDK that moves it again).
+      - name: Build the app (unsigned, simulator arm64)
