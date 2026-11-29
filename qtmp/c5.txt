@@ -1,0 +1,14 @@
+          APP_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || format('com.{0}.ymusic', github.repository_owner) }}
+
+      # ALLOW_UNDEFINED also forces the link flag (Xcode 26 is where the SDK got UIViewLayoutRegion;
+      # the override exists for a future SDK that moves it again).
+      - name: Build the app (unsigned, simulator arm64)
+        working-directory: YMusicV4/iosApp
+        env:
+          ALLOW_UNDEFINED: ${{ vars.IOS_ALLOW_UNDEFINED }}
+        run: |
+          set -euo pipefail
+          SIGN_ID="-"
+          xcodebuild build \
+            -project iosApp.xcodeproj -scheme iosApp -configuration Release \
+            -sdk iphonesimulator \
